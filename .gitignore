@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+*_cmd.txt
+*_live.png
+*_live.txt
+*_run.log
+*.pdf
+*.jpg
+*.jpeg
+*.heic
+.DS_Store
+.env
