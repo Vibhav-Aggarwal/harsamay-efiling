@@ -12,7 +12,7 @@ Lost Property registration · complaint filing · **eFIR for stolen vehicles** �
 
 A "police report" is the gating document for many follow-ups (duplicate HSRP plate, SIM reissue, insurance). Most people don't know Haryana issues these **online, instantly** — HarSamay's Lost Report reference (`1322…/YYYY`) is accepted by BookMyHSRP and insurers. The catch: the portal is a 2010-era ASP.NET maze with masked inputs, cascading postbacks and fragile sessions. This repo maps it.
 
-## Gotchas (portal-verified 26-08-2026)
+## Gotchas (portal-verified 26-08-2026, extended 10-10-2026)
 
 | Gotcha | Detail |
 |---|---|
@@ -21,9 +21,16 @@ A "police report" is the gating document for many follow-ups (duplicate HSRP pla
 | Masked date/time inputs | Typing garbles them (`25/07/2026` → `20/26/0007`); set `.value` via JS + `change` event. |
 | Cascading selects | Country→State→District→Police-Station each fire a postback — wait between; use real select actions, not synthetic JS. |
 | Print immediately | The confirmation's Print link needs a live session; save the reference page as PDF the moment you see it. |
-| Category for odd items | A number plate files under Property Category **OTHERS** with a free-text description — put every identifier in it (reg no, chassis, laser code, where/when/how). |
+| Category for odd items | A number plate files under Property Category **OTHERS** with a free-text description. |
+| **Description truncates at 200 chars** | Silently. No counter, no warning, no error — the text is just cut and saved short, and you find out when the PDF reaches its reader. Budget 200 characters, put the registration number first, and **read the saved value back**. |
+| Rejections are invisible | Server-side errors arrive as injected `alert()` scripts, not page labels. Playwright auto-dismisses them, so a rejected form silently re-renders intact and looks like the click missed. Re-POST with `fetch` and grep the response for `alert('…')`. |
+| Captcha dies on every postback | Including a postback that failed validation. Read the image immediately before submitting, never before an intervening postback. |
+| Passwords are AES'd in-browser | `SubmitsEncry()` encrypts into the hidden `hidk1`/`hidk2` key pair before posting. A hand-built POST with a plaintext password always fails. |
+| Limits aren't on a blank form | The wizard's later tabs don't exist in the DOM until earlier ones are saved. Read field limits off a *filed* report's view page instead. |
+| Print ≠ PDF | The Print popup is an ASP.NET ReportViewer. The real signed PDF is behind its `Reserved.ReportViewerWebControl.axd?…&OpType=Export&Format=PDF` endpoint. |
 
 Full wizard walkthrough with control IDs: [`docs/flows/harsamay-lost-report.md`](docs/flows/harsamay-lost-report.md).
+Every field's accepted values, lengths and regexes: [`docs/flows/field-limits-and-validation.md`](docs/flows/field-limits-and-validation.md).
 
 ## The driver
 

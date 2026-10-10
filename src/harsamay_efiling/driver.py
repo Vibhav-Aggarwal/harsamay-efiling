@@ -38,7 +38,7 @@ async def main():
         await page.screenshot(path=os.path.join(S, f"{TAG}_live.png"), full_page=True)
         await dump(page)
         print("READY", flush=True)
-        d = time.time() + 3600
+        d = time.time() + 14400
         while time.time() < d:
             cp = os.path.join(S, f"{TAG}_cmd.txt")
             cmd = None
